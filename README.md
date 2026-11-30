@@ -15,7 +15,7 @@ The repository is intentionally separate from the manuscript repository. It cont
   - `R/07_real_data_application.R` - real-data location example on `EuStockMarkets` daily log-returns; selects alpha* by a bootstrap criterion (B=2000), reports the realised variance reduction (`real_data_application.csv`, `real_data_g2_curve.csv`), and saves the bootstrap draws used for the boxplots of fig9 (`real_data_bootstrap_estimators.csv`, `real_data_bootstrap_grid.csv`).
 - `R/results/` - CSV outputs used by the manuscript figures and tables; includes `monte_carlo*.csv` (with `*_full` columns), `convergence_g2.csv`, `regression_mc.csv`, `real_data_*.csv`, and `real_data_bootstrap_*.csv`.
 - `figures/` - rendered PDF figures `fig1`-`fig9`; `fig6_validation.pdf` shows the full estimator's empirical g_2 converging to the closed form as N grows, `fig8_proxy_vs_full.pdf` contrasts the full estimator with the scalar proxy against the theoretical curve, and `fig9_real_data_bootstrap.pdf` shows the bootstrap analysis of the real-data example (estimator comparison and the PATP estimate across the alpha grid).
-- `Lean/` - Lean 4 formalization of the PATP exponent map, signed-parity basis facts, degeneracy at `alpha = 1/2`, entropy-coefficient algebra, and the compact algebraic step behind the `g_2(alpha)` formula.
+- `Lean/` - Lean 4 formalization of the PATP exponent map, signed-parity basis facts, degeneracy at `alpha = 1/2`, entropy-coefficient algebra, and the compact algebraic step behind the `g_2(alpha)` formula. Its scope relative to the manuscript is in `SCOPE.md`; the axiom audit is `Lean/AxiomAudit.lean` with output `Lean/AXIOMS.txt`.
 - `lakefile.lean`, `lean-toolchain` - Lean project configuration.
 
 ## Reproduce the R outputs
@@ -55,6 +55,17 @@ lake build
 ```
 
 The project is pinned to `leanprover/lean4:v4.26.0` and mathlib `v4.26.0`.
+
+To audit the axioms behind every public theorem, run after the build:
+
+```bash
+lake env lean Lean/AxiomAudit.lean
+```
+
+The recorded output is `Lean/AXIOMS.txt`: all 25 theorems depend only on
+`propext`, `Classical.choice` and `Quot.sound`. Which manuscript statements the
+Lean files cover, how each declaration differs from the printed statement, and
+what is left outside the formal layer is set out in [`SCOPE.md`](SCOPE.md).
 
 ## Citation
 
