@@ -25,7 +25,7 @@ $(\gamma_3, \gamma_4)$ (див.~§2.4 paper).
 
 * `entropyCoefficient_gaussian`:  $k_{\mathrm{Gauss}} = \sqrt{2\pi e}/2 \approx 2.0663$
 * `entropyCoefficient_uniform`:   $k_{\mathrm{Unif}}  = \sqrt{3} \approx 1.7321$
-* `entropyCoefficient_laplace`:   $k_{\mathrm{Lap}}   = e/\sqrt{2} \approx 1.9230$
+* `entropyCoefficient_laplace`:   $k_{\mathrm{Lap}}   = e/\sqrt{2} \approx 1.9221$
 
 Конкретні значення ентропій $H$ для цих розподілів узяті з табличних
 формул інформаційної теорії~(\citealp{coverthomas2006}, гл.~12) і
@@ -161,7 +161,7 @@ theorem entropyCoefficient_uniform (a : ℝ) (ha : 0 < a) :
   field_simp
 
 /-- **Ентропійний коефіцієнт розподілу Лапласа з параметром $b$:**
-$$k_{\mathrm{Lap}} = \frac{e}{\sqrt{2}} \approx 1.9230.$$
+$$k_{\mathrm{Lap}} = \frac{e}{\sqrt{2}} \approx 1.9221.$$
 Обчислюється з $H = \ln(2be)$ і $\sigma = b\sqrt{2}$. -/
 theorem entropyCoefficient_laplace (b : ℝ) (hb : 0 < b) :
     entropyCoefficient (laplaceEntropy b) (b * Real.sqrt 2)

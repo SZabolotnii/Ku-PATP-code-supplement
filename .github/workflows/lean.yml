@@ -1,0 +1,35 @@
+name: Lean
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Installs the pinned toolchain, fetches the Mathlib cache and runs
+      # `lake build --wfail`, so any warning (including `sorry`) fails the job.
+      - uses: leanprover/lean-action@v1
+        with:
+          use-mathlib-cache: true
+          build: true
+          build-args: "--wfail"
+          test: false
+          lint: false
+
+      - name: Scan sources for sorry, admit, native_decide and custom axioms
+        run: |
+          if grep -rnE '\b(sorry|admit|native_decide)\b|^\s*axiom\s' Lean/PATP Lean/PATP.lean; then
+            echo "Forbidden construct found" >&2
+            exit 1
+          fi
+
+      - name: Axiom audit matches Lean/AXIOMS.txt
+        run: |
+          lake env lean Lean/AxiomAudit.lean > axioms.out
+          grep -v '^#' Lean/AXIOMS.txt | sed '/^$/d' > expected.txt
+          diff expected.txt axioms.out

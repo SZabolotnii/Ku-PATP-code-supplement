@@ -1,6 +1,9 @@
 # Output of `lake env lean Lean/AxiomAudit.lean`
-# Lean 4.26.0, Mathlib v4.26.0 (rev 2df2f01), Lean sources as of commit 69788a9, run 2026-11-30.
-# `lake build PATP` emitted no warnings (no `sorry`). 25 of 25 theorems use only the standard axioms.
+# Lean 4.26.0, Mathlib v4.26.0 (rev 2df2f01).
+# First run 2026-11-30 on the Lean sources of commit 69788a9. Re-run 2026-12-01 after
+# @[default_target], docstring corrections and the non-vacuity examples in G2Algebra.lean:
+# identical output. Bare `lake build` emitted no warnings (no `sorry`).
+# 25 of 25 theorems use only the standard axioms.
 
 'PATP.sign_mul_abs_eq_self' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PATP.patpBasis_at_zero' depends on axioms: [propext, Classical.choice, Quot.sound]

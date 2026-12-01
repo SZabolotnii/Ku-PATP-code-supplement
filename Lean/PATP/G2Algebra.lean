@@ -1,4 +1,5 @@
 import Mathlib.Tactic
+import PATP.Param
 
 /-!
 # PATP.G2Algebra -- algebraic core of the S = 2 variance-reduction formula
@@ -66,5 +67,37 @@ theorem g2Formula_eq_from_bFb
     (bFbNumerator p c2 nupm1 nupp1 nu2p sigp)
     (delta2 c2 nu2p sigp nupp1)
     hc2 hA hDelta
+
+/-! ## Non-vacuity witness
+
+The hypotheses of `g2Formula_eq_from_bFb` are jointly satisfiable, with the
+strict positivity the manuscript requires (`c₂ > 0`, `Δ₂ > 0`), at the moments
+of a real noise law. Take the Laplace law with unit scale, for which
+`E|ξ|^k = k!`, at `α = 1`, so that `p = p₂(1) = 2`:
+`c₂ = 2`, `ν_{p-1} = ν₁ = 1`, `ν_{p+1} = ν₃ = 6`, `ν_{2p} = ν₄ = 24`, and
+`σ_p = σ₂ = 0` by symmetry. Then `Δ₂ = 12`, `bFbNumerator = 8`, and
+`g₂(1) = 3/4`, the Laplace value at `α = 1` stated in §4 of the manuscript.
+The moment values themselves are entered by hand, not derived in Lean. -/
+
+/-- Witness: the hypotheses of `g2Formula_eq_from_bFb` hold strictly at the
+Laplace moments with `p = piAlpha 2 1`, and the closed form gives `3/4`. -/
+example : ∃ p c2 nupm1 nupp1 nu2p sigp : ℝ,
+    p = piAlpha 2 1 ∧ 0 < c2 ∧
+    0 < bFbNumerator p c2 nupm1 nupp1 nu2p sigp ∧
+    0 < delta2 c2 nu2p sigp nupp1 ∧
+    g2Formula p c2 nupm1 nupp1 nu2p sigp = 3 / 4 := by
+  refine ⟨2, 2, 1, 6, 24, 0, ?_, by norm_num, ?_, ?_, ?_⟩
+  · rw [piAlpha_at_one 2 (by norm_num)]; norm_num
+  · norm_num [bFbNumerator]
+  · norm_num [delta2]
+  · norm_num [g2Formula, bFbNumerator, delta2]
+
+/-- The theorem applied at the same witness: the quadratic-form expression
+`1 / (c₂ · (A/Δ))` evaluates to `3/4`. -/
+example :
+    1 / ((2 : ℝ) * (bFbNumerator 2 2 1 6 24 0 / delta2 2 24 0 6)) = 3 / 4 := by
+  rw [g2Formula_eq_from_bFb 2 2 1 6 24 0 (by norm_num)
+    (by norm_num [bFbNumerator]) (by norm_num [delta2])]
+  norm_num [g2Formula, bFbNumerator, delta2]
 
 end PATP

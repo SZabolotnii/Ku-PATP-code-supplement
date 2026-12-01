@@ -50,11 +50,16 @@ launched as separate `Rscript` processes by `run_all.R`, which then sources
 Install Lean via `elan`, then run:
 
 ```bash
-lake update
+lake exe cache get   # optional: prebuilt Mathlib
 lake build
 ```
 
 The project is pinned to `leanprover/lean4:v4.26.0` and mathlib `v4.26.0`.
+The library `PATP` is the default Lake target, so a bare `lake build` compiles
+all seven modules. The GitHub Actions workflow `.github/workflows/lean.yml`
+runs `lake build --wfail` (any warning, including `sorry`, fails the job),
+scans the sources for `sorry`, `admit`, `native_decide` and `axiom`, and checks
+the axiom audit below against the recorded output.
 
 To audit the axioms behind every public theorem, run after the build:
 
@@ -66,6 +71,31 @@ The recorded output is `Lean/AXIOMS.txt`: all 25 theorems depend only on
 `propext`, `Classical.choice` and `Quot.sound`. Which manuscript statements the
 Lean files cover, how each declaration differs from the printed statement, and
 what is left outside the formal layer is set out in [`SCOPE.md`](SCOPE.md).
+
+### Correspondence between the manuscript and the Lean files
+
+Numbering follows arXiv:2605.14610 v5. The full table, with every difference
+between a Lean hypothesis and the printed statement, is in
+[`SCOPE.md`](SCOPE.md).
+
+| Manuscript (arXiv v5) | Lean declarations | Covered |
+|---|---|---|
+| Eq. (29), Eq. (27), §3.2: exponent map `p_i(α)` and its values at `α = 0, 1/2, 1` | `Param.lean`: `piAlpha`, `piAlpha_at_zero`, `piAlpha_at_half`, `piAlpha_at_one` | yes, with the closed form (29) as the definition |
+| Eq. (26), §3.3: signed-parity basis, limiting cases, oddness | `Basis.lean`: `patpBasis`, `patpBasis_at_zero`, `patpBasis_at_half`, `patpBasis_at_one`, `patpBasis_odd` | yes, pointwise |
+| Theorem 3.2: exponent separation | `ExponentSeparation.lean`: `piAlpha_sub_eq_factor`, `exponentCollisionFactor_at_half`, `exponentCollisionFactor_at_second_root` | in part: the factorization and both roots, not uniqueness on `[0,1]` |
+| §3.4, Eq. (54): degeneracy at `α = 1/2` | `Degeneracy.lean`: `patpBasis_pair_eq_at_half`, `patpBasis_pair_sub_eq_zero_at_half`, `patpBasis_collinear_with_linear_at_half` | pointwise collapse only; no matrix statement |
+| Eq. (50) → Eq. (51), §4.2: closed form of `g₂(α)` | `G2Algebra.lean`: `g2Formula_eq_from_bFb`, plus a non-vacuity witness at the Laplace moments | the last algebraic step only; moments are free real variables |
+| Eqs. (23)–(24), §2.5: entropy coefficient and its canonical values | `Entropy.lean`: `entropyCoefficient_*` | algebra only; entropies are postulated closed forms |
+| Proposition 3.1, Theorem 3.3, Theorem 4.1 | — | not formalized |
+
+## Use of AI tools
+
+The R pipeline, the Lean files and the documentation in this repository were
+written with the help of the AI coding assistant Claude Code (Anthropic).
+Commits made with it carry a `Co-Authored-By: Claude …` trailer in the git
+history. The author chose the statements to formalize, checked every Lean
+statement against the manuscript (see `SCOPE.md`), ran the builds and the
+axiom audit, and takes responsibility for all code and results.
 
 ## Citation
 

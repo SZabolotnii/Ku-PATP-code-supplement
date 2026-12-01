@@ -13,8 +13,10 @@ on the Lean files as evidence for any claim of the paper.
 - **Library:** `Lean/PATP.lean` (umbrella) and
   `Lean/PATP/{Param, Basis, ExponentSeparation, Degeneracy, Entropy,
   G2Algebra}.lean`; Lean `v4.26.0`, Mathlib `v4.26.0`.
-- **Status (2026-11-30):** `lake build PATP` succeeds with no warnings and no
-  `sorry`. The sources contain no `axiom`, `sorry`, `admit`, `native_decide`,
+- **Status (2026-11-30, re-checked 2026-12-01):** `lake build` (the library is
+  the default target) succeeds with no warnings and no `sorry`; CI
+  (`.github/workflows/lean.yml`) repeats the build with `--wfail`, the source
+  scan and the axiom audit on every push. The sources contain no `axiom`, `sorry`, `admit`, `native_decide`,
   `unsafe` or `implemented_by`. A transitive-axiom audit of all 25 theorems
   (`Lean/AxiomAudit.lean`, output in `Lean/AXIOMS.txt`) reports only
   `propext`, `Classical.choice` and `Quot.sound` for every one of them.
@@ -62,7 +64,7 @@ All declarations are in namespace `PATP`, over `ℝ`; indices are `i j : ℕ`.
 | `exponentCollisionFactor_at_second_root` | Theorem 3.2, root `α = −1/(ij−1)` | Hypothesis `ij ≠ 1` (as a real number), where the manuscript derives `ij > 1` from `i ≠ j`. Shows only that this value **is** a root. The factorization `−(2ij−2)(α−1/2)(α+1/(ij−1))`, the absence of other roots, the negativity of the second root and the conclusion that `1/2` is the only collision point on `[0,1]` are not formalized. |
 | `patpBasis_pair_eq_at_half`, `patpBasis_pair_sub_eq_zero_at_half`, `patpBasis_collinear_with_linear_at_half` | degeneracy at α = 1/2 (§3.4) | Pointwise coincidence of the basis functions with nonzero index at `1/2`. The matrix statements (`Δ_S(1/2) = 0`, Eq. (54), rank 1) and the reduction to OLS are not formalized; the collinearity lemma is a direct rewrite of the collapse. |
 | `delta2`, `bFbNumerator`, `g2Formula` (definitions) | Eq. (46), numerator of Eq. (50), Eq. (51) | The moments `c₂, ν_{p−1}, ν_{p+1}, ν_{2p}, σ_p` and the exponent `p` are **free real variables**: they are not expectations, and `p` is not tied to `p₂(α)`. |
-| `g2Formula_eq_from_bFb` | Eq. (50) → Eq. (51) | Proves `1 / (c₂ · (A/Δ)) = Δ / (c₂ · A)` with `A = bFbNumerator`, `Δ = delta2`, under `c₂ ≠ 0`, `A ≠ 0`, `Δ ≠ 0`. The representation `bᵀF₂⁻¹b = A/Δ` (first line of Eq. (50)) is **taken as the starting point**, not derived; `F₂` and `b` are not defined. The manuscript requires `Δ > 0` and finite moments (Theorem 4.1); Lean requires only that they are nonzero. The manuscript states this restriction in §4 ("Formal verification of boundary cases"). |
+| `g2Formula_eq_from_bFb` | Eq. (50) → Eq. (51) | Proves `1 / (c₂ · (A/Δ)) = Δ / (c₂ · A)` with `A = bFbNumerator`, `Δ = delta2`, under `c₂ ≠ 0`, `A ≠ 0`, `Δ ≠ 0`. The representation `bᵀF₂⁻¹b = A/Δ` (first line of Eq. (50)) is **taken as the starting point**, not derived; `F₂` and `b` are not defined. The manuscript requires `Δ > 0` and finite moments (Theorem 4.1); Lean requires only that they are nonzero. The manuscript states this restriction in §4 ("Formal verification of boundary cases"). Non-vacuity: two `example`s at the end of `G2Algebra.lean` show that the hypotheses hold strictly (`c₂ > 0`, `A > 0`, `Δ > 0`) at the moments of the unit Laplace law with `p = piAlpha 2 1 = 2`, where the closed form gives `g₂(1) = 3/4`; the moment values are entered by hand. |
 | `inv_c_mul_div_eq` | — | Helper, field identity; not a manuscript statement. |
 | `entropicError`, `entropyCoefficient` (definitions) | Eqs. (23)–(24) | `H` and `σ` are free real numbers, not the entropy and standard deviation of a distribution; the entropy integral (Eq. (22)) is not formalized. |
 | `entropyCoefficient_via_error` | Eq. (24), equality of the two forms | Hypothesis `σ ≠ 0`. |
@@ -104,7 +106,8 @@ Lean statements are unaffected.
 
 - **Laplace entropy coefficient.** Lean proves `k = e/√2 ≈ 1.9221`. The table
   of `k` in §2.5 of arXiv v5 prints `1.9300`, the text after it says
-  `k ≈ 1.93`, and the docstring of `Lean/PATP/Entropy.lean` says `≈ 1.9230`.
+  `k ≈ 1.93`. The docstring of `Lean/PATP/Entropy.lean` said `≈ 1.9230` up to
+  commit f508270 and now says `≈ 1.9221`.
 - **Number of modules.** Table 2 (Appendix A.2) lists five modules and omits
   `PATP.Entropy`, and §7 speaks of "five small modules"; the library imports
   six.

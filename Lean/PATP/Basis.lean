@@ -40,7 +40,8 @@ theorem sign_mul_abs_eq_self (ξ : ℝ) : ξ.sign * |ξ| = ξ := by
   · rw [Real.sign_of_pos h, abs_of_pos h]; ring
 
 /-- **Граничний випадок $\alpha = 0$ (фрактальний режим):**
-$\varphi_i(\xi; 0) = \mathrm{sign}(\xi) \cdot |\xi|^{1/i}$ для $i \neq 0$.
+$\varphi_i(\xi; 0) = \mathrm{sign}(\xi) \cdot |\xi|^{1/i}$ (без гіпотези $i \neq 0$:
+при $i = 0$ рівність тривіальна через $1/0 = 0$ у Lean).
 
 При $\alpha = 0$ маємо $p_i(0) = 1/i$, тому базисна функція стає
 дробно-степеневою з показником $1/i$, придатною для розподілів з
