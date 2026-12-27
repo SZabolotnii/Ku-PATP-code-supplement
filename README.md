@@ -115,6 +115,8 @@ axiom audit, and takes responsibility for all code and results.
 ## Citation
 
 If this code is useful, cite the associated PATP manuscript and use the metadata in `CITATION.cff`.
+Version 1.0.0 is archived at Zenodo: https://doi.org/10.5281/zenodo.25696467 (all versions:
+https://doi.org/10.5281/zenodo.25696466).
 
 ## License
 
