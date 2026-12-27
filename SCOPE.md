@@ -21,6 +21,11 @@ on the Lean files as evidence for any claim of the paper.
   (`Lean/AxiomAudit.lean`, output in `Lean/AXIOMS.txt`) reports only
   `propext`, `Classical.choice` and `Quot.sound` for every one of them.
 
+- **Revised manuscript (December 2026, supplement 1.0.0):** the Lean files are the same. The new
+  Propositions 4.2 to 4.6, 5.1 and 5.2 and Lemma A.1 are **not** formalized. Two points below refer to
+  arXiv v5 only: the statement "g₂(α) → 1 as α → 1/2" is wrong and has been replaced by the correct
+  limit (Proposition 4.3), and the mismatches of §4 are corrected.
+
 **In one sentence:** the library checks the algebraic core of the PATP
 definition (the exponent map, the signed-parity basis and its limiting cases,
 the exponent-separation identity, the pointwise degeneracy at α = 1/2, the

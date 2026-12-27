@@ -47,8 +47,7 @@ fig1 <- ggplot(pi_df, aes(x = alpha, y = p, colour = i_lbl, group = i_lbl)) +
   geom_hline(yintercept = 1, linetype = "dashed", colour = "grey60", linewidth = 0.3) +
   geom_vline(xintercept = 0.5, linetype = "dashed", colour = "grey60", linewidth = 0.3) +
   scale_colour_brewer(palette = "Set1", name = "Index") +
-  labs(title = expression("PATP exponent parameterization " * p[i](alpha)),
-       x = expression(alpha), y = expression(p[i](alpha))) +
+  labs(x = expression(alpha), y = expression(p[i](alpha))) +
   theme_patp +
   coord_cartesian(ylim = c(0, 5.2))
 
@@ -75,12 +74,11 @@ fig2 <- ggplot(g2_subset, aes(x = alpha, y = g2,
   geom_line(linewidth = 0.7) +
   geom_hline(yintercept = 1, linetype = "dashed", colour = "grey50", linewidth = 0.3) +
   geom_vline(xintercept = 0.5, linetype = "dotted", colour = "red", linewidth = 0.3) +
-  annotate("text", x = 0.5, y = 0.05, label = "alpha = 1/2 (degenerate)",
-           hjust = 0.5, size = 2.8, colour = "red") +
+  annotate("point", x = 0.5, y = 1, shape = 21, size = 2.4, fill = "black") +
+  annotate("text", x = 0.5, y = 1.07, label = "value at 1/2 (sample mean)",
+           hjust = 0.5, size = 2.8) +
   scale_colour_brewer(palette = "Dark2", name = "Distribution") +
-  labs(title = expression("Variance-reduction coefficient " * g[2](alpha) *
-                          " for canonical distributions"),
-       x = expression(alpha),
+  labs(x = expression(alpha),
        y = expression(g[2](alpha) * " = " * Var[PATP] / Var[OLS])) +
   theme_patp +
   coord_cartesian(ylim = c(0, 1.1))
@@ -98,7 +96,9 @@ topo_canonical <- data.frame(
   name = c("Gaussian", "Laplace", "Simpson", "Uniform",
            "Arcsine"),
   gamma_4 = c(0, 3, -0.6, -1.2, -1.5),
-  k = c(2.0663, 1.9300, 2.0240, 1.7321, 1.1107)
+  # Closed forms: sqrt(2*pi*e)/2, e/sqrt(2), sqrt(6*e)/2, sqrt(3), pi/(2*sqrt(2)).
+  k = c(sqrt(2 * pi * exp(1)) / 2, exp(1) / sqrt(2), sqrt(6 * exp(1)) / 2,
+        sqrt(3), pi / (2 * sqrt(2)))
 ) %>%
   mutate(kappa = 1 / sqrt(gamma_4 + 3))
 
@@ -136,22 +136,21 @@ fig3 <- ggplot() +
   geom_point(data = topo_canonical, aes(x = kappa, y = k),
              size = 2.8, colour = "darkred", shape = 16) +
   geom_text(data = topo_canonical, aes(x = kappa, y = k, label = name),
-            size = 2.8, hjust = -0.1, vjust = -0.5, colour = "darkred") +
+            size = 2.8, hjust = -0.1, vjust = ifelse(topo_canonical$name == "Simpson", 1.4, -0.5),
+            colour = "darkred") +
   # k_max horizontal line
-  geom_hline(yintercept = 2.0663, linetype = "dashed",
+  geom_hline(yintercept = 2.0664, linetype = "dashed",
              colour = "grey50", linewidth = 0.3) +
-  annotate("text", x = 0.05, y = 2.0663, label = "k_max ≈ 2.066",
+  annotate("text", x = 0.05, y = 2.0664, label = "k[max] == 2.066", parse = TRUE,
            hjust = 0, vjust = -0.4, size = 2.6, colour = "grey40") +
   # Annotations for GG curve
-  annotate("text", x = 0.41, y = 1.9, label = "GG(β=1)", size = 2.5,
+  annotate("text", x = 0.41, y = 1.9, label = "GG(beta == 1)", parse = TRUE, size = 2.5,
            colour = "steelblue", hjust = 1.1) +
-  annotate("text", x = 0.745, y = 1.7, label = "GG(β→∞)", size = 2.5,
+  annotate("text", x = 0.745, y = 1.7, label = "GG(beta %->% infinity)", parse = TRUE, size = 2.5,
            colour = "steelblue", hjust = -0.05) +
   scale_x_continuous(limits = c(0, 1), breaks = seq(0, 1, 0.2)) +
   scale_y_continuous(limits = c(0, 2.3), breaks = seq(0, 2, 0.5)) +
-  labs(title = "Topographic plane of symmetric distributions",
-       subtitle = "Contrexcess kappa = 1/sqrt(gamma4 + 3); entropy coefficient k = exp(H)/(2 sigma)",
-       x = expression(kappa),
+  labs(x = expression(kappa),
        y = expression(k)) +
   theme_patp
 
@@ -181,10 +180,7 @@ fig4 <- ggplot(phi2_df, aes(x = xi, y = phi,
   geom_vline(xintercept = 0, colour = "grey80", linewidth = 0.3) +
   geom_line(linewidth = 0.7) +
   scale_colour_viridis_d(name = expression(alpha), option = "plasma") +
-  labs(title = expression("PATP basis function " *
-                          varphi[2](xi*";"*alpha) ==
-                          sign(xi) %.% abs(xi)^{p[2](alpha)}),
-       x = expression(xi), y = expression(varphi[2](xi*";"*alpha))) +
+  labs(x = expression(xi), y = expression(varphi[2](xi*";"*alpha))) +
   theme_patp +
   coord_cartesian(xlim = c(-3, 3), ylim = c(-9, 9))
 

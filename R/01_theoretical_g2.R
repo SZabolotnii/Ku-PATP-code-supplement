@@ -100,7 +100,9 @@ sigma_q_beta25 <- function(q) {
 # ====================================================================
 
 g2_alpha <- function(alpha, c_2, nu_q_fn, sigma_q_fn) {
-  if (abs(alpha - 0.5) < 0.005) return(1.0)  # вироджена точка
+  # Value AT alpha = 1/2 (one basis function, the estimator is the sample mean). It is not the
+  # limit of the closed form as alpha -> 1/2, which is below 1 for every non-Gaussian law here.
+  if (abs(alpha - 0.5) < 1e-6) return(1.0)
   p <- p_i(2, alpha)
   if (p - 1 <= -1) return(NA_real_)  # неіснування ν_{p-1}
 

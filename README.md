@@ -2,48 +2,63 @@
 
 This repository contains the reproducibility code for the paper:
 
-**Parametrically Adaptive Transition Polynomial: a Signed-Parity Continuous-alpha Extension of Kunchenko Stochastic Polynomials**
+**Parametrically Adaptive Transition Polynomial: A Fractional-Power Extension of Kunchenko Stochastic Polynomials for Symmetric Finite-Variance Errors** (S. Zabolotnii)
 
-The repository is intentionally separate from the manuscript repository. It contains only code, computed CSV summaries, rendered figures, and Lean formalization files that are suitable for public release.
+Version 1.0.0 belongs to the revised manuscript of December 2026. An earlier version of the paper is
+arXiv:2605.14610 (v5); its text and numbering differ, see "Changes" below. The repository contains code,
+stored results, figures, tables and Lean files. The manuscript itself is not included.
 
 ## Contents
 
-- `R/` - numerical pipeline for the theoretical curves, the Monte Carlo experiments, the large-N convergence validation, robust baselines, alpha ablations, runtime diagnostics, the regression-coefficient check, and the real-data application. The illustrations are restricted to symmetric error laws (Laplace, GG(1.5), GG(4), Student-t(6)), the regime in which the closed-form g_2(alpha) is exact.
-  - `R/05_full_patp_estimator.R` - reference implementation of Algorithm 1 (full F_2^{-1} b normal-equation solver via one-step Newey linearisation); this is the headline estimator used throughout.
-  - `R/03_monte_carlo.R` - Monte Carlo driver: the full estimator is primary; the scalar M-estimator proxy is reported alongside for comparison (fig8); a large-N convergence sweep (M=5000, N up to 4000) writes `convergence_g2.csv`.
-  - `R/06_patp_regression.R` - confirms by Monte Carlo that the same g_2(alpha) factor governs the variance of regression coefficients (`regression_mc.csv`).
-  - `R/07_real_data_application.R` - real-data location example on `EuStockMarkets` daily log-returns; selects alpha* by a bootstrap criterion (B=2000), reports the realised variance reduction (`real_data_application.csv`, `real_data_g2_curve.csv`), and saves the bootstrap draws used for the boxplots of fig9 (`real_data_bootstrap_estimators.csv`, `real_data_bootstrap_grid.csv`).
-- `R/results/` - CSV outputs used by the manuscript figures and tables; includes `monte_carlo*.csv` (with `*_full` columns), `convergence_g2.csv`, `regression_mc.csv`, `real_data_*.csv`, and `real_data_bootstrap_*.csv`.
-- `figures/` - rendered PDF figures `fig1`-`fig9`; `fig6_validation.pdf` shows the full estimator's empirical g_2 converging to the closed form as N grows, `fig8_proxy_vs_full.pdf` contrasts the full estimator with the scalar proxy against the theoretical curve, and `fig9_real_data_bootstrap.pdf` shows the bootstrap analysis of the real-data example (estimator comparison and the PATP estimate across the alpha grid).
-- `Lean/` - Lean 4 formalization of the PATP exponent map, signed-parity basis facts, degeneracy at `alpha = 1/2`, entropy-coefficient algebra, and the compact algebraic step behind the `g_2(alpha)` formula. Its scope relative to the manuscript is in `SCOPE.md`; the axiom audit is `Lean/AxiomAudit.lean` with output `Lean/AXIOMS.txt`.
-- `lakefile.lean`, `lean-toolchain` - Lean project configuration.
+| Path | Content |
+|---|---|
+| `R/05_full_patp_estimator.R` | the estimator (one-step solution of the estimating equation with estimated `F_2`, `b`) and the calibration |
+| `R/01`, `02` | closed form of g_2(alpha); theoretical figures |
+| `R/03`, `13`, `12` | Monte Carlo study; convergence to the closed form; behaviour near alpha = 1/2 |
+| `R/06`, `08`, `09` | regression coefficients; equivalence with efficient GMM; Cramer-Rao bound |
+| `R/10` | comparison with the median, trimmed mean, Huber estimator, TL-mean and FLOM for seven laws, N = 50 to 1000 |
+| `R/07`, `07b`, `07c`, `11` | real return series: FTSE, trade-weighted US dollar, CAD/USD; unchanged quotes; held-out halves; block bootstrap |
+| `R/15` | bias of the estimator under asymmetric errors |
+| `R/14`, `04` | LaTeX tables (`tables/`); figures of the experiments (`figures/`) |
+| `R/16_check_text_numbers.R` | compares the numbers quoted in the text of the paper with `R/results/` |
+| `R/data/`, `R/fetch_fred.R` | FRED series `DTWEXBGS` and `DEXCAUS` (public domain) with a loader that checks SHA-256 |
+| `certify/unimodality.py` | interval-arithmetic (Arb) certificate for the shape of g_2 for four laws, and the counterexample to unimodality; output in `unimodality.csv` |
+| `Lean/` | Lean 4 formalization of elementary algebra; scope in `SCOPE.md` |
 
-## Reproduce the R outputs
+## Reproduce the results
 
-Install the R packages used by the scripts:
+R packages:
 
 ```r
-install.packages(c("ggplot2", "dplyr", "tidyr", "gridExtra"))
+install.packages(c("ggplot2", "dplyr", "tidyr", "gridExtra", "viridisLite"))
 ```
 
-Run the full numerical pipeline from the repository root:
+All results, from the repository root (about 10 minutes on a 16-core computer):
 
 ```bash
 Rscript R/run_all.R
 ```
 
-The scripts regenerate:
+Every script runs in its own process with fixed seeds. The last script stops with an error if a number
+in the text of the paper no longer agrees with the results. `runtime_summary.csv` contains timings and
+differs from run to run. Scripts 10 to 13 use forked processes and need Linux or macOS.
 
-- CSV summaries under `R/results/` (theoretical, Monte Carlo, convergence,
-  robust baselines, alpha ablation, runtime, regression, and real-data)
-- PDF figures `fig1`-`fig9` under `figures/`
+The certificate (about 15 seconds):
 
-Wall-clock on a single thread is a few minutes end-to-end; the dominant costs
-are the convergence sweep in `03_monte_carlo.R` (5000 replicates up to N=4000)
-and the bootstrap in `07_real_data_application.R`. Scripts `06` and `07` are
-launched as separate `Rscript` processes by `run_all.R`, which then sources
-`04_results_viz.R` last so that fig9 can consume the bootstrap CSVs written by
-`07`.
+```bash
+pip install python-flint
+python certify/unimodality.py
+```
+
+## Changes
+
+**1.0.0 (December 2026).** Matches the revised manuscript. New: scripts `07b`, `07c`, `08` to `16`, the
+FRED data, the certificate and the tables. Corrected against arXiv v5: the limit of g_2 at alpha = 1/2 is
+below 1 for non-Gaussian laws (only the value at the point is 1); the entropy coefficients of the Laplace
+and triangular laws; the convergence study now uses the same samples for the mean and the estimator. The
+estimator itself is unchanged.
+
+**0.1.0 (May 2026).** First public version, for the preprint.
 
 ## Check the Lean formalization
 

@@ -1,0 +1,17 @@
+law,claim,verdict,detail
+Laplace,"g2 strictly increasing on [0,0.45]",PASS,1440 cells
+Laplace,"g2 strictly increasing on [0.55,1]",PASS,1924 cells
+Laplace,same order across the band,PASS,g2(0.45)=0.60188 g2(0.55)=0.62358
+GG(1.5),"g2 strictly increasing on [0,0.45]",PASS,4721 cells
+GG(1.5),"g2 strictly increasing on [0.55,1]",PASS,4394 cells
+GG(1.5),same order across the band,PASS,g2(0.45)=0.91626 g2(0.55)=0.91865
+GG(4),"g2 strictly decreasing on [0,0.45]",PASS,1658 cells
+GG(4),"g2 strictly decreasing on [0.55,1]",PASS,1993 cells
+GG(4),same order across the band,PASS,g2(0.45)=0.77978 g2(0.55)=0.77079
+t(6),"g2 strictly decreasing on [0,0.45]",PASS,3261 cells
+t(6),"g2 strictly decreasing on [0.55,0.60]",PASS,3405 cells
+t(6),"g2 strictly convex in p on [0.60,0.64]",PASS,2147 cells
+t(6),"g2 strictly increasing on [0.64,1]",PASS,2142 cells
+t(6),global minimum lies on the right branch,PASS,g2(0.6177)=0.861865 g2(0.45)=0.864740
+uniform mix,g2(0.55) < g2(0.77) and g2(1) < g2(0.77): two minima on one branch,PASS,g2(0.00)=0.479571 g2(0.55)=0.877344 g2(0.77)=0.999979 g2(1.00)=0.892558
+uniform mix,"Stein discrepancy changes sign in (0.770,0.775), so g2 = 1 there",PASS,"S=0.07015, -0.05829"

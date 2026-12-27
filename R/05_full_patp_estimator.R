@@ -3,7 +3,7 @@
 # Full F_2^{-1} b PATP estimator for the degree-S=2 case.
 # Replaces the scalar signed-power M-estimator proxy in 03_monte_carlo.R.
 #
-# Theory: paper_cstat/sections/sec4_efficiency.tex eq. (4.18) gives the
+# Theory: Section 4 of the paper, closed form of g_2(alpha), gives the
 # closed-form variance reduction g_2(alpha) = 1 / (c_2 * b^T F_2^{-1} b).
 # That formula is the asymptotic variance of the ONE-STEP Newey estimator
 # built from the optimal h^* = F_2^{-1} b weights:
@@ -86,10 +86,10 @@ build_F2_b_hstar <- function(x, mu, p, cond_max = 1e10, eps = 0) {
 # ====================================================================
 
 one_step_correction <- function(mu_0, fbh, p) {
-  # PMM score Z(mu) = sum_i h_i^* * mean(d phi_i / d mu) and its empirical
+  # PMM estimating function Z(mu) = sum_i h_i^* * mean(phi_i(x - mu)) and its
   # evaluation at mu_0. For symmetric distributions, E[Z(mu_true)] = 0 so
   # the estimator is consistent and achieves the asymptotic variance of
-  # the closed-form g_2 in eq. (4.18). For asymmetric distributions the
+  # the closed-form g_2 (eq:g2-alpha). For asymmetric distributions the
   # signed-parity moment condition g_2(mu_true) = sigma_p does not vanish,
   # so the estimator is biased but variance-reduced; this behavior is
   # acknowledged in sec4 and §6 as a Form-B limitation.

@@ -1,0 +1,5 @@
+"key","arm","n","n_zero_removed","skew","exkurt","alpha_star_emp","g2_star","var_reduction_pct","g2_fractal_a005","g2_classical_a095","curvature_classical","g2_huber","g2_median","median_tie_artifact"
+"FTSE","zeros_kept",1859,0,0.11,2.64,0.55,0.8676,13.2,0.9658,0.8916,1.028,0.8875,0.8591,FALSE
+"FTSE","zeros_excluded",1795,64,0.102,2.45,0.95,0.9022,9.8,0.9648,0.9022,1,0.9047,1.6929,TRUE
+"CADUSD","zeros_kept",13909,0,-0.076,9.33,0.05,0.4615,53.9,0.4615,0.7244,1.57,0.6003,0.3102,FALSE
+"CADUSD","zeros_excluded",13676,233,-0.075,9.12,0.45,0.614,38.6,0.7094,0.7357,1.198,0.614,4.5419,TRUE

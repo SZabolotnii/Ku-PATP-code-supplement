@@ -1,0 +1,4 @@
+"key","label","n","skew","exkurt","alpha_star_emp","g2_star","var_reduction_pct","g2_fractal_a005","g2_classical_a095","curvature_classical","g2_huber","g2_median","median_tie_artifact","nu_matched_t","alpha_star_theory","g2_theory_at_emp"
+"FTSE","FTSE (equity index)",1859,0.11,2.64,0.55,0.8676,13.2,0.9658,0.8916,1.028,0.8875,0.8591,FALSE,6.27,0.65,0.8735
+"TWUSD","Broad US$ index (DTWEXBGS)",5125,-0.038,4.25,0.4,0.7176,28.2,0.7403,0.7704,1.074,0.7523,0.6414,FALSE,5.41,0.55,0.8362
+"CADUSD","CAD/USD rate (DEXCAUS)",13909,-0.076,9.33,0.05,0.4615,53.9,0.4615,0.7244,1.57,0.6003,0.3102,FALSE,4.64,0.45,0.7945

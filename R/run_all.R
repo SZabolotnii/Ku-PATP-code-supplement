@@ -1,24 +1,29 @@
 #!/usr/bin/env Rscript
-# run_all.R - PATP code-supplement pipeline driver.
-#   01 -> theoretical g_2(alpha) for the symmetric canonical laws (CSV)
-#   02 -> theoretical figures fig1-fig4
-#   05 -> full F^{-1}b estimator definitions (Algorithm 1)
-#   03 -> Monte Carlo: full estimator (primary) + proxy comparison + convergence
-#   06 -> regression-coefficient validation (Monte Carlo)
-#   07 -> real-data application (EuStockMarkets daily log-returns) + bootstrap
-#   04 -> experimental figures fig5-fig9
-#
-# Scripts 01-03 execute their analysis when sourced; 05 only defines functions.
-# Scripts 06 and 07 are invoked as separate Rscript processes. 04 is sourced
-# LAST because Fig. 9 consumes the bootstrap CSVs written by 07.
+# run_all.R - runs every script of the paper in order, each in its own Rscript process.
+#   01 theoretical g_2(alpha); 02 theoretical figures; 05 the estimator; 03 Monte Carlo;
+#   06 regression; 07, 07b, 07c real data; 08 GMM equivalence; 09 Cramer-Rao bound;
+#   10-12 robust estimators, real-data comparison, band near alpha = 1/2; 13 convergence;
+#   15 bias under asymmetry; 14 LaTeX tables; 04 figures of the experiments;
+#   16 compares the numbers in the text of the paper with results/.
 
-scripts_sourced <- c("01_theoretical_g2.R",
-                     "02_visualizations.R",
-                     "05_full_patp_estimator.R",
-                     "03_monte_carlo.R")
-scripts_spawned <- c("06_patp_regression.R",
-                     "07_real_data_application.R")
-scripts_figures <- c("04_results_viz.R")
+scripts <- c("01_theoretical_g2.R",
+             "02_visualizations.R",
+             "05_full_patp_estimator.R",
+             "03_monte_carlo.R",
+             "06_patp_regression.R",
+             "07_real_data_application.R",
+             "07b_real_data_panel.R",
+             "07c_zero_return_robustness.R",
+             "08_gmm_equivalence.R",
+             "09_cramer_rao_floor.R",
+             "10_robust_comparison.R",
+             "11_real_data_robust.R",
+             "12_band_check.R",
+             "13_convergence.R",
+             "15_asymmetry_bias.R",
+             "14_latex_tables.R",
+             "04_results_viz.R",
+             "16_check_text_numbers.R")
 
 # Resolve script directory so `Rscript R/run_all.R` from repo root works
 # the same as `cd R && Rscript run_all.R`.
@@ -38,25 +43,10 @@ setwd(script_dir)
 on.exit(setwd(old_wd), add = TRUE)
 
 t_start <- Sys.time()
-for (s in scripts_sourced) {
+for (s in scripts) {
   cat("\n=== Running", s, "===\n")
   t0 <- Sys.time()
-  source(s)
-  cat(sprintf("[%.1fs] %s done\n",
-              as.numeric(Sys.time() - t0, units = "secs"), s))
-}
-for (s in scripts_spawned) {
-  cat("\n=== Running", s, "(separate process) ===\n")
-  t0 <- Sys.time()
-  st <- system2("Rscript", s)
-  if (st != 0L) stop("failed: ", s)
-  cat(sprintf("[%.1fs] %s done\n",
-              as.numeric(Sys.time() - t0, units = "secs"), s))
-}
-for (s in scripts_figures) {
-  cat("\n=== Running", s, "===\n")
-  t0 <- Sys.time()
-  source(s)
+  if (system2(file.path(R.home("bin"), "Rscript"), s) != 0L) stop(s, " failed")
   cat(sprintf("[%.1fs] %s done\n",
               as.numeric(Sys.time() - t0, units = "secs"), s))
 }

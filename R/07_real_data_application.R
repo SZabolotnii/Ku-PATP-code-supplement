@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # 07_real_data_application.R
-# Real-data demonstration of the PATP *location* estimator (AJS revision).
+# Real-data demonstration of the PATP *location* estimator.
 #
 # We use the fully validated full F_2^{-1}b estimator of 05_full_patp_estimator.R
 # (patp_full) -- the estimator whose finite-sample g_2(alpha) was shown in

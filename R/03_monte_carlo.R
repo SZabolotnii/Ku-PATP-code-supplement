@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # 03_monte_carlo.R — Monte Carlo симуляції PATP проти OLS
 # PATP paper, §6.2 експериментальна валідація
-# Updated 2026-05-18: parallel proxy + full F^{-1}b estimator (Phase B)
+# Updated 2026-05-18: parallel proxy + full F^{-1}b estimator
 
 suppressPackageStartupMessages({
   library(dplyr)
@@ -311,47 +311,14 @@ for (N in runtime_N) {
 }
 runtime_df <- bind_rows(runtime_results)
 
-# ===================================================================
-# 3C. Convergence of the full F^{-1}b estimator's g_2 to closed-form theory
-#     (large-N sweep at the fractal/signed-parity endpoints; symmetric laws).
-#     This is the DIRECT validation that the closed-form g_2(alpha) is the
-#     asymptotic efficiency of the PATP normal-equation estimator — it answers
-#     the reviewer's central concern. The scalar proxy is NOT used here.
-# ===================================================================
-
-conv_alpha <- c(0.05, 0.95)   # fractal vs signed-parity endpoints
-conv_N     <- c(100, 250, 500, 1000, 2000, 4000)
-M_conv     <- 5000            # high replication: this is the central validation figure
-
-conv_results <- list()
-for (dist_name in names(distributions)) {
-  rgen <- distributions[[dist_name]]
-  for (Nc in conv_N) {
-    var_ols_c <- var(replicate(M_conv, mean(rgen(Nc))))
-    for (alpha in conv_alpha) {
-      fm <- numeric(M_conv)
-      for (j in seq_len(M_conv)) {
-        x <- rgen(Nc)
-        fm[j] <- patp_full(x, alpha, mu_init = mean(x), max_iter = 10)
-      }
-      fm <- fm[is.finite(fm)]
-      conv_results[[length(conv_results) + 1]] <- data.frame(
-        distribution = dist_name, N = Nc, alpha = alpha,
-        var_ols = var_ols_c, var_full = var(fm),
-        g2_empirical_full = var(fm) / var_ols_c
-      )
-    }
-  }
-  cat(sprintf("convergence sweep: %s done\n", dist_name))
-}
-conv_df <- bind_rows(conv_results)
+# 3C. The convergence sweep moved to 13_convergence.R (M = 20000, the mean and the estimator computed
+#     on the same samples, bootstrap standard errors).
 
 # ===================================================================
 # 4. Збереження результатів
 # ===================================================================
 
 dir.create("results", showWarnings = FALSE)
-write.csv(conv_df, "results/convergence_g2.csv", row.names = FALSE)
 write.csv(mc_df, "results/monte_carlo.csv", row.names = FALSE)
 write.csv(baseline_df, "results/robust_baselines.csv", row.names = FALSE)
 write.csv(baseline_summary, "results/robust_baselines_summary.csv", row.names = FALSE)

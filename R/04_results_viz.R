@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # 04_results_viz.R -- experimental MC-result figures
 # PATP paper, §6.2
-# Date: 2026-05-11; rewritten 2026-06-15 (AJS revision):
+# Date: 2026-05-11; rewritten 2026-06-15:
 #   - headline estimator switched from scalar proxy to full F_2^{-1}b
 #   - distributions restricted to symmetric laws (Beta(2,5) -> Student-t(6))
 #   - Fig 6 is now a CONVERGENCE validation (empirical g_2 -> closed-form theory)
@@ -97,13 +97,11 @@ fig6 <- ggplot(conv_plot, aes(x = N, y = g2_empirical_full, colour = alpha_lbl))
              linetype = "dashed", linewidth = 0.45) +
   geom_line(linewidth = 0.6) +
   geom_point(size = 1.9) +
+  geom_errorbar(aes(ymin = g2_empirical_full - 2 * se, ymax = g2_empirical_full + 2 * se), width = 0.04) +
   facet_wrap(~ distribution, scales = "free_y") +
   scale_x_log10(breaks = c(100, 250, 500, 1000, 2000, 4000)) +
   scale_colour_viridis_d(option = "plasma", end = 0.8, name = expression(alpha)) +
-  labs(title = expression("Convergence of the full " * F[2]^{-1} * bold(b) *
-                          " estimator's " * hat(g)[2](alpha) * " to closed-form theory"),
-       subtitle = "Dashed: theoretical g_2(alpha) from the closed-form moment formula. Symmetric laws; M = 2000 replications.",
-       x = "Sample size N (log scale)",
+  labs(x = "Sample size N (log scale)",
        y = expression(hat(g)[2](alpha) * " = " * Var[hat(mu)[PATP]] / Var[hat(mu)[OLS]])) +
   theme_patp
 
@@ -159,8 +157,8 @@ fig8_df <- mc_df %>%
   pivot_longer(cols = c(g2_proxy, g2_full),
                names_to = "estimator", values_to = "g2_emp") %>%
   mutate(estimator = recode(estimator,
-                            g2_proxy = "Scalar M-estimator (proxy)",
-                            g2_full  = "Full F^{-1}b normal equations"),
+                            g2_proxy = "scalar signed power",
+                            g2_full  = "full estimator"),
          distribution = factor(distribution, levels = sym_levels))
 
 fig8_theo <- theo_interp_df %>%
@@ -175,15 +173,13 @@ fig8 <- ggplot() +
              aes(x = alpha, y = g2_emp, colour = estimator, shape = estimator),
              size = 2.5) +
   facet_wrap(~ distribution, scales = "free_y") +
-  scale_colour_manual(values = c("Scalar M-estimator (proxy)" = "#e31a1c",
-                                  "Full F^{-1}b normal equations" = "#1f78b4"),
+  scale_colour_manual(values = c("scalar signed power" = "#e31a1c",
+                                  "full estimator" = "#1f78b4"),
                       name = "Estimator") +
-  scale_shape_manual(values = c("Scalar M-estimator (proxy)" = 17,
-                                 "Full F^{-1}b normal equations" = 16),
+  scale_shape_manual(values = c("scalar signed power" = 17,
+                                 "full estimator" = 16),
                      name = "Estimator") +
-  labs(title = expression("Empirical " * g[2](alpha) * " under proxy vs full PMM normal equations (N = 500)"),
-       subtitle = "Solid grey line: closed-form theoretical g_2(alpha). The full estimator tracks theory; the proxy does not.",
-       x = expression(alpha),
+  labs(x = expression(alpha),
        y = expression(hat(g)[2](alpha) * " = " * Var[hat(mu)[PATP]] * " / " * Var[hat(mu)[OLS]])) +
   theme_patp +
   theme(legend.position = "bottom")
@@ -194,51 +190,78 @@ cat("Saved fig8_proxy_vs_full.pdf\n")
 
 # ===================================================================
 # Figure 9: real-data bootstrap (§6.6, EuStockMarkets FTSE log-returns)
-#   (a) bootstrap distributions of competing location estimators
-#   (b) bootstrap distribution of the PATP estimate across the alpha grid
-# Built from the B=2000 bootstrap draws saved by 07_real_data_application.R.
+#   bootstrap distributions of the competing location estimators.
+# (The former panel (b) -- the PATP estimate across the alpha grid -- was
+#  dropped as uninformative: FTSE's surface is flat, so the per-alpha boxes are
+#  visually identical; the alpha-dependence is now shown across tail weights in
+#  Fig. 10.) Built from the B=2000 bootstrap draws of 07_real_data_application.R.
 # ===================================================================
 boot_est_path  <- "results/real_data_bootstrap_estimators.csv"
-boot_grid_path <- "results/real_data_bootstrap_grid.csv"
 
-if (file.exists(boot_est_path) && file.exists(boot_grid_path)) {
+if (file.exists(boot_est_path)) {
   boot_est  <- read.csv(boot_est_path, stringsAsFactors = FALSE)
-  boot_grid <- read.csv(boot_grid_path, stringsAsFactors = FALSE)
-  rd        <- read.csv("results/real_data_application.csv")
-  alpha_st  <- rd$alpha_star[1]
 
   # order estimators with PATP last; keep the dynamic "PATP (α*=..)" label
   patp_lbl   <- grep("^PATP", unique(boot_est$estimator), value = TRUE)
   est_levels <- c("Sample mean", "Median", "Huber", patp_lbl)
   boot_est$estimator <- factor(boot_est$estimator, levels = est_levels)
 
-  fig9a <- ggplot(boot_est, aes(x = estimator, y = value, fill = estimator)) +
+  fig9 <- ggplot(boot_est, aes(x = estimator, y = value, fill = estimator)) +
     geom_boxplot(outlier.size = 0.4, outlier.alpha = 0.3, linewidth = 0.35,
                  width = 0.6, show.legend = FALSE) +
     scale_fill_manual(values = c("Sample mean" = "grey75", "Median" = "#a6cee3",
                                  "Huber" = "#b2df8a", setNames("#1f78b4", patp_lbl))) +
-    labs(title = "(a) Bootstrap location estimates by estimator",
+    labs(title = "Bootstrap location estimates by estimator (FTSE, B=2000)",
          x = NULL, y = "Estimated location (standardised scale)") +
     theme_patp +
     theme(axis.text.x = element_text(angle = 20, hjust = 1))
 
-  fig9b <- ggplot(boot_grid, aes(x = factor(alpha), y = value)) +
-    geom_boxplot(outlier.size = 0.3, outlier.alpha = 0.25, linewidth = 0.3,
-                 fill = "grey90", width = 0.7) +
-    geom_vline(xintercept = which(sort(unique(boot_grid$alpha)) == alpha_st),
-               linetype = "dashed", colour = "#e31a1c", linewidth = 0.5) +
-    labs(title = expression("(b) Bootstrap PATP estimate across the " * alpha * " grid"),
-         subtitle = "Dispersion is minimised near the selected α* (dashed red)",
-         x = expression(alpha), y = "PATP location estimate") +
-    theme_patp +
-    theme(axis.text.x = element_text(angle = 90, vjust = 0.5, size = 7))
-
-  fig9 <- gridExtra::arrangeGrob(fig9a, fig9b, ncol = 1, heights = c(1, 1.1))
   ggsave(file.path(fig_dir, "fig9_real_data_bootstrap.pdf"), fig9,
-         width = 6.8, height = 7.2, device = cairo_pdf)
+         width = 6.8, height = 4.2, device = cairo_pdf)
   cat("Saved fig9_real_data_bootstrap.pdf\n")
 } else {
   cat("Skipping Fig 9: run 07_real_data_application.R first to generate bootstrap CSVs.\n")
+}
+
+# ===================================================================
+# Figure 10: adaptive role of alpha across symmetric real series (§6.6)
+#   Realised g_2_hat(alpha) curves for three symmetric real datasets spanning
+#   tail weight; markers at the selected alpha*. As kurtosis rises the curve
+#   deepens and its minimum slides toward the fractal endpoint -- the dial's job.
+# Built from the panel grid saved by 07b_real_data_panel.R.
+# ===================================================================
+panel_path <- "results/real_data_panel_grid.csv"
+if (file.exists(panel_path)) {
+  pg  <- read.csv(panel_path, stringsAsFactors = FALSE)
+  ps  <- read.csv("results/real_data_panel.csv", stringsAsFactors = FALSE)
+  # order series light -> heavy and label with excess kurtosis
+  ord <- ps[order(ps$exkurt), ]
+  lab <- setNames(sprintf("%s  (exkurt %.1f)", ord$label, ord$exkurt), ord$key)
+  pg$series <- factor(lab[match(pg$key, names(lab))], levels = lab)
+  stars <- data.frame(series = factor(lab[match(ord$key, names(lab))], levels = lab),
+                      alpha = ord$alpha_star_emp,
+                      g2 = ord$g2_star)
+
+  # the same series with zero-return days removed (07c_zero_return_robustness.R)
+  pz <- read.csv("results/zero_return_robustness_grid.csv", stringsAsFactors = FALSE)
+  pz <- pz[pz$arm == "zeros_excluded" & pz$key %in% ord$key, ]
+  pz$series <- factor(lab[match(pz$key, names(lab))], levels = lab)
+
+  fig10 <- ggplot(pg, aes(x = alpha, y = g2_emp, colour = series, group = series)) +
+    geom_hline(yintercept = 1, linetype = "dashed", colour = "grey60", linewidth = 0.4) +
+    geom_line(linewidth = 0.7) +
+    geom_line(data = pz, aes(y = g2_emp), linetype = "dashed", linewidth = 0.6, show.legend = FALSE) +
+    geom_point(data = stars, aes(x = alpha, y = g2), size = 2.6, shape = 18,
+               show.legend = FALSE) +
+    scale_colour_viridis_d(option = "viridis", end = 0.82, name = "Real series") +
+    labs(x = expression(alpha),
+         y = expression(hat(g)[2](alpha) == Var[PATP] / Var[mean])) +
+    theme_patp
+  ggsave(file.path(fig_dir, "fig10_real_data_panel.pdf"), fig10,
+         width = 7.0, height = 4.8, device = cairo_pdf)
+  cat("Saved fig10_real_data_panel.pdf\n")
+} else {
+  cat("Skipping Fig 10: run 07b_real_data_panel.R first to generate the panel grid.\n")
 }
 
 cat("\nAll experimental figures saved to", fig_dir, "\n")

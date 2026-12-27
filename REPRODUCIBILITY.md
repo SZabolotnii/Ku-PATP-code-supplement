@@ -2,17 +2,19 @@
 
 ## Numerical experiments
 
-The R pipeline is deterministic where seeds are used inside the Monte Carlo scripts. Running
+Seeds are fixed in every script. Running
 
 ```bash
 Rscript R/run_all.R
 ```
 
-from the repository root regenerates the CSV summaries (including the
-convergence, regression-coefficient, real-data, and bootstrap outputs) and the
-nine manuscript figures. Scripts `06` and `07` are launched as separate
-`Rscript` processes by `run_all.R`, which sources `04_results_viz.R` last so
-that fig9 can consume the bootstrap CSVs written by `07`.
+from the repository root regenerates the CSV files in `R/results/`, the figures and the LaTeX tables, and then
+compares the numbers in the text of the paper with the results (`R/16_check_text_numbers.R`). Every script
+runs in its own `Rscript` process. The only file that changes from run to run is `runtime_summary.csv`;
+other files may differ in the last floating-point digit between platforms.
+
+`python certify/unimodality.py` (package `python-flint`) recomputes the certificate for Propositions 4.5 and
+4.6 and exits with an error if one claim fails.
 
 ## Formal checks
 
