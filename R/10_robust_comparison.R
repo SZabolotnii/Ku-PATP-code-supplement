@@ -14,7 +14,7 @@ RNGkind("L'Ecuyer-CMRG")
 
 arg   <- commandArgs(trailingOnly = TRUE)
 M     <- if (length(arg)) as.integer(arg[1]) else 16000L
-cores <- max(1L, min(12L, detectCores() - 2L))
+cores <- max(1L, min(12L, if (is.na(detectCores())) 8L else detectCores() - 2L))
 grid  <- setdiff(round(seq(0.05, 0.95, 0.05), 2), 0.5)      # protected band |alpha-1/2| < 0.05
 
 # ---- laws: density f, quantile q, generator r, second moment c2, Fisher information I --------

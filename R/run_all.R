@@ -23,7 +23,11 @@ scripts <- c("01_theoretical_g2.R",
              "15_asymmetry_bias.R",
              "14_latex_tables.R",
              "04_results_viz.R",
-             "16_check_text_numbers.R")
+             "16_check_text_numbers.R",
+             "17_calibration.R",
+             "18_t3.R",
+             "19_midpoint.R",
+             "20_check_revision.R")
 
 # Resolve script directory so `Rscript R/run_all.R` from repo root works
 # the same as `cd R && Rscript run_all.R`.

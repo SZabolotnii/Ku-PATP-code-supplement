@@ -84,7 +84,7 @@ J <- list(c("FTSE", "zeros_kept"), c("FTSE", "zeros_excluded"), c("TWUSD", "zero
 S <- do.call(rbind, lapply(J, function(j) expand.grid(key = j[1], arm = j[2],
        type = c("time", "interleaved"), half = 1:2, stringsAsFactors = FALSE)))
 S <- S[order(match(S$key, c("CADUSD", "TWUSD", "FTSE"))), ]          # longest jobs first
-mc <- min(12L, max(1L, detectCores() - 2L))
+mc <- min(12L, max(1L, if (is.na(detectCores())) 8L else detectCores() - 2L))
 run <- function(X, f) { o <- mclapply(X, f, mc.cores = mc, mc.preschedule = FALSE)
   bad <- vapply(o, inherits, TRUE, "try-error"); if (any(bad)) stop(o[bad][[1]]); do.call(rbind, o) }
 out <- run(J, function(j) full_job(j[1], j[2]))

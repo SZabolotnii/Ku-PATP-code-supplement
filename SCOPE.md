@@ -127,3 +127,5 @@ lake env lean Lean/AxiomAudit.lean
 
 `lake build` with no target also builds `PATP`, the only library. The last
 command should print the 25 lines recorded in `Lean/AXIOMS.txt`.
+
+The January 2027 revision describes the same Lean modules in Table 8. The Student-t(5) result and the calibration experiments are outside the formalization.

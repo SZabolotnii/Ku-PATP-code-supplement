@@ -2,9 +2,9 @@
 
 This repository contains the reproducibility code for the paper:
 
-**Parametrically Adaptive Transition Polynomial: A Fractional-Power Extension of Kunchenko Stochastic Polynomials for Symmetric Finite-Variance Errors** (S. Zabolotnii)
+**Parametrically Adaptive Transition Polynomials for Symmetric Errors: Efficiency, Singular Limits and Calibration** (S. Zabolotnii)
 
-Version 1.0.0 belongs to the revised manuscript of December 2026. An earlier version of the paper is
+Version 1.1.0 accompanies the January 2027 revision. An earlier version of the paper is
 arXiv:2605.14610 (v5); its text and numbering differ, see "Changes" below. The repository contains code,
 stored results, figures, tables and Lean files. The manuscript itself is not included.
 
@@ -20,6 +20,8 @@ stored results, figures, tables and Lean files. The manuscript itself is not inc
 | `R/07`, `07b`, `07c`, `11` | real return series: FTSE, trade-weighted US dollar, CAD/USD; unchanged quotes; held-out halves; block bootstrap |
 | `R/15` | bias of the estimator under asymmetric errors |
 | `R/14`, `04` | LaTeX tables (`tables/`); figures of the experiments (`figures/`) |
+| `R/17` to `R/20` | independent calibration, restricted grid for t(3), logarithmic limit for t(5) and paired checks |
+| [Numerical supplement](results.pdf) | all 35 designs, paired contrasts and both Student experiments |
 | `R/16_check_text_numbers.R` | compares the numbers quoted in the text of the paper with `R/results/` |
 | `R/data/`, `R/fetch_fred.R` | FRED series `DTWEXBGS` and `DEXCAUS` (public domain) with a loader that checks SHA-256 |
 | `certify/unimodality.py` | interval-arithmetic (Arb) certificate for the shape of g_2 for four laws, and the counterexample to unimodality; output in `unimodality.csv` |
@@ -39,9 +41,8 @@ All results, from the repository root (about 10 minutes on a 16-core computer):
 Rscript R/run_all.R
 ```
 
-Every script runs in its own process with fixed seeds. The last script stops with an error if a number
-in the text of the paper no longer agrees with the results. `runtime_summary.csv` contains timings and
-differs from run to run. Scripts 10 to 13 use forked processes and need Linux or macOS.
+Every script runs in its own process with fixed seeds. Scripts 16 and 20 check the baseline and revision results. `runtime_summary.csv` contains timings and
+differs from run to run. Scripts 10 to 13, 17 and 18 use forked processes and need Linux or macOS.
 
 The certificate (about 15 seconds):
 
@@ -52,9 +53,11 @@ python certify/unimodality.py
 
 ## Changes
 
-**1.0.0 (December 2026).** Matches the revised manuscript. New: scripts `07b`, `07c`, `08` to `16`, the
+**1.1.0 (January 2027).** Adds 140,000 independent training and evaluation pairs, 80,000 paired grid checks and 20,000 pairs for the logarithmic basis. See REPRODUCIBILITY.md for the experiment definitions. Scripts 10, 11 and 13 use eight workers when core detection fails. OpenAI Codex assisted with code, checks and documentation for this release.
+
+**1.0.0 (December 2026).** New: scripts `07b`, `07c`, `08` to `16`, the
 FRED data, the certificate and the tables. Corrected against arXiv v5: the limit of g_2 at alpha = 1/2 is
-below 1 for non-Gaussian laws (only the value at the point is 1); the entropy coefficients of the Laplace
+below 1 when the logarithmic discrepancy is nonzero (the rank-one value is 1); the entropy coefficients of the Laplace
 and triangular laws; the convergence study now uses the same samples for the mean and the estimator. The
 estimator itself is unchanged.
 

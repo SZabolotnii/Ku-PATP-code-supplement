@@ -21,7 +21,7 @@ job <- expand.grid(k = seq_len(K), law = names(laws), N = c(4000L, 2000L, 1000L,
 val <- mclapply(seq_len(nrow(job)), function(j) { set.seed(31000L + j); L <- laws[[job$law[j]]]
   t(replicate(M / K, { x <- L$r(job$N[j]); m <- mean(x)
     c(m, vapply(al, function(a) patp_full(x, a, mu_init = m, max_iter = 10), 0)) }))
-}, mc.cores = min(12L, max(1L, detectCores() - 2L)), mc.preschedule = FALSE)
+}, mc.cores = min(12L, max(1L, if (is.na(detectCores())) 8L else detectCores() - 2L)), mc.preschedule = FALSE)
 key <- unique(job[c("law", "N")]); set.seed(1)
 out <- do.call(rbind, lapply(seq_len(nrow(key)), function(i) {
   E <- do.call(rbind, val[job$law == key$law[i] & job$N == key$N[i]]); v <- apply(E, 2, var)
