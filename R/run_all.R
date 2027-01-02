@@ -3,6 +3,7 @@
 #   01 theoretical g_2(alpha); 02 theoretical figures; 05 the estimator; 03 Monte Carlo;
 #   06 regression; 07, 07b, 07c real data; 08 GMM equivalence; 09 Cramer-Rao bound;
 #   10-12 robust estimators, real-data comparison, band near alpha = 1/2; 13 convergence;
+#   21 scalar and full estimator on common samples (Fig. 6);
 #   15 bias under asymmetry; 14 LaTeX tables; 04 figures of the experiments;
 #   16 compares the numbers in the text of the paper with results/.
 
@@ -20,6 +21,7 @@ scripts <- c("01_theoretical_g2.R",
              "11_real_data_robust.R",
              "12_band_check.R",
              "13_convergence.R",
+             "21_scalar_vs_full.R",
              "15_asymmetry_bias.R",
              "14_latex_tables.R",
              "04_results_viz.R",

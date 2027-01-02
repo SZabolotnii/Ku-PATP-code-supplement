@@ -62,10 +62,15 @@ ok("t(6), alpha 0.95: 0.861, 2.3% below 0.881", c(r(V$g2_empirical_full[t6], .86
 w <- v[v$N == 100 & v$alpha == .05, ]
 ok("N=100, alpha 0.05: above the limit, by up to 20%", c(w$g2_empirical_full > w$g2_closed, r(max(w$g2_empirical_full / w$g2_closed - 1), .20, 2)))
 
-s <- rd("monte_carlo_summary.csv"); s <- s[s$distribution %in% c("Laplace", "GG(1.5)", "GG(4)", "Student-t(6)"), ]
-q <- abs(s$bias_full) / sqrt(s$var_full)
-ok("bias below 0.10 s.d. in 32 cells, chi-square 32.7", c(length(q) == 32, q < .10, r(sum(1000 * q^2), 32.7, 1)))
-ok("scalar estimator, Laplace, alpha 0.95, N=500: above 2.5", s$g2_empirical[s$distribution == "Laplace" & s$alpha == .95 & s$N == 500] > 2.5)
+s <- rd("scalar_vs_full.csv"); q <- abs(s$bias_full) / sqrt(s$var_full); h <- s[s$N == 500, ]
+ok("bias below 0.02 s.d. in 32 cells, chi-square 25.0", c(length(q) == 32, s$M == 20000, q < .02, r(sum(s$M * q^2), 25.0, 1)))
+ok("scalar estimator, Laplace, alpha 0.95, N=500: above 2.5", h$g2_scalar[h$distribution == "Laplace" & h$alpha == .95] > 2.5)
+ok("full estimator, N=500: 16 points within 4% of the closed form", c(nrow(h) == 16, abs(h$g2_full / h$g2_closed - 1) < .04))
+ok("alpha 0.05: scalar better for GG(1.5) and t(6) only",
+   setequal(h$distribution[h$alpha == .05 & h$g2_scalar < h$g2_full], c("GG(1.5)", "Student-t(6)")))
+ok("scalar: largest gap at alpha < 1/2 for GG(4), at alpha > 1/2 for the other laws",
+   { e <- abs(h$g2_scalar / h$g2_closed - 1); vapply(unique(h$distribution), function(l) { k <- h$distribution == l
+     (h$alpha[k][which.max(e[k])] < .5) == (l == "GG(4)") }, TRUE) })
 
 g <- rd("regression_mc.csv"); G <- function(l, al, k) g[g$law == l & g$alpha == al, k]
 ok("regression ratios", c(r(G("Laplace", .05, "g2_emp"), .597, 3), r(G("Laplace", .95, "g2_emp"), .710, 3), r(G("GG(4)", .05, "g2_emp"), .844, 3),

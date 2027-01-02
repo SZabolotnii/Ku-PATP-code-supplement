@@ -149,11 +149,10 @@ cat("Saved fig7_bias_variance.pdf\n")
 # (badly at the signed-parity end), the full normal-equation estimator tracks it.
 # ===================================================================
 
-fig8_df <- mc_df %>%
+# Data: 21_scalar_vs_full.R (mean and both estimators on the same samples, M = 20000).
+fig8_df <- read.csv("results/scalar_vs_full.csv") %>%
   filter(N == 500) %>%
-  select(distribution, alpha,
-         g2_proxy = g2_empirical,
-         g2_full  = g2_empirical_full) %>%
+  select(distribution, alpha, g2_proxy = g2_scalar, g2_full) %>%
   pivot_longer(cols = c(g2_proxy, g2_full),
                names_to = "estimator", values_to = "g2_emp") %>%
   mutate(estimator = recode(estimator,

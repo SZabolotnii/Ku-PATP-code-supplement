@@ -4,7 +4,7 @@ This repository contains the reproducibility code for the paper:
 
 **Parametrically Adaptive Transition Polynomials for Symmetric Errors: Efficiency, Singular Limits and Calibration** (S. Zabolotnii)
 
-Version 1.1.0 accompanies the January 2027 revision. An earlier version of the paper is
+Version 1.1.1 accompanies the January 2027 revision. An earlier version of the paper is
 arXiv:2605.14610 (v5); its text and numbering differ, see "Changes" below. The repository contains code,
 stored results, figures, tables and Lean files. The manuscript itself is not included.
 
@@ -22,6 +22,7 @@ stored results, figures, tables and Lean files. The manuscript itself is not inc
 | `R/14`, `04` | LaTeX tables (`tables/`); figures of the experiments (`figures/`) |
 | `R/17` to `R/20` | independent calibration, restricted grid for t(3), logarithmic limit for t(5) and paired checks |
 | [Numerical supplement](results.pdf) | all 35 designs, paired contrasts and both Student experiments |
+| `R/21` | scalar signed-power estimator and full estimator on the same samples as the mean (Figure 6 of the paper, bias statement of Section 6.2) |
 | `R/16_check_text_numbers.R` | compares the numbers quoted in the text of the paper with `R/results/` |
 | `R/data/`, `R/fetch_fred.R` | FRED series `DTWEXBGS` and `DEXCAUS` (public domain) with a loader that checks SHA-256 |
 | `certify/unimodality.py` | interval-arithmetic (Arb) certificate for the shape of g_2 for four laws, and the counterexample to unimodality; output in `unimodality.csv` |
@@ -42,7 +43,7 @@ Rscript R/run_all.R
 ```
 
 Every script runs in its own process with fixed seeds. Scripts 16 and 20 check the baseline and revision results. `runtime_summary.csv` contains timings and
-differs from run to run. Scripts 10 to 13, 17 and 18 use forked processes and need Linux or macOS.
+differs from run to run. Scripts 10 to 13, 17, 18 and 21 use forked processes and need Linux or macOS.
 
 The certificate (about 15 seconds):
 
@@ -52,6 +53,8 @@ python certify/unimodality.py
 ```
 
 ## Changes
+
+**1.1.1 (January 2027).** Corrects Figure 6 (`fig8_proxy_vs_full.pdf`): the mean, the scalar and the full estimator now use the same samples, 20,000 per cell (`R/21_scalar_vs_full.R`). Before, the variance of the mean came from other samples with 1000 replications, which made the points deviate from the closed form by up to 13%. The bias check of Section 6.2 uses the same new results. All other results are unchanged.
 
 **1.1.0 (January 2027).** Adds 140,000 independent training and evaluation pairs, 80,000 paired grid checks and 20,000 pairs for the logarithmic basis. See REPRODUCIBILITY.md for the experiment definitions. Scripts 10, 11 and 13 use eight workers when core detection fails. OpenAI Codex assisted with code, checks and documentation for this release.
 
@@ -118,8 +121,8 @@ axiom audit, and takes responsibility for all code and results.
 ## Citation
 
 If this code is useful, cite the associated PATP manuscript and use the metadata in `CITATION.cff`.
-Version 1.0.0 is archived at Zenodo: https://doi.org/10.5281/zenodo.25696467 (all versions:
-https://doi.org/10.5281/zenodo.25696466).
+All versions are archived at Zenodo under https://doi.org/10.5281/zenodo.25696466, which leads to the
+latest one.
 
 ## License
 
